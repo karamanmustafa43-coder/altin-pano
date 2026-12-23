@@ -1,32 +1,32 @@
 {
- "alis": 6006.14,
- "satis": 6093.21,
- "ons": 3600.89,
- "kur": 51.478,
- "zaman": "2026-12-23T06:30:41+03:00",
+ "alis": 6014.12,
+ "satis": 6073.18,
+ "ons": 3605.62,
+ "kur": 51.488,
+ "zaman": "2026-12-23T13:55:42+03:00",
  "kaynak": "IAR Platform · ALTIN KG/TRY",
  "sarrafiye": {
   "ceyrek": {
-   "alis": 9912.12,
-   "satis": 10295.23,
+   "alis": 9924.98,
+   "satis": 10262.2,
    "kod": "YENİ ÇEYREK"
   },
   "yarim": {
-   "alis": 19824.23,
-   "satis": 20499.09,
+   "alis": 19849.95,
+   "satis": 20433.32,
    "kod": "YENİ YARIM"
   },
   "tam": {
-   "alis": 39648.47,
-   "satis": 40784.97,
+   "alis": 39699.91,
+   "satis": 40654.12,
    "kod": "YENİ TAM"
   },
   "ata": {
-   "alis": 40309.27,
-   "satis": 41485.53,
+   "alis": 40361.57,
+   "satis": 41352.43,
    "kod": "YENİ ATA"
   },
-  "zaman": "2026-12-23T06:30:41+03:00",
+  "zaman": "2026-12-23T13:55:42+03:00",
   "kaynak": "IAR Platform · Ziynet"
  }
 }
