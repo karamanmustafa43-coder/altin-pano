@@ -3,7 +3,7 @@
  "satis": 6099.53,
  "ons": 3636.39,
  "kur": 51.4245,
- "zaman": "2026-12-26T00:14:31+03:00",
+ "zaman": "2026-12-26T04:14:57+03:00",
  "kaynak": "IAR Platform · ALTIN KG/TRY",
  "sarrafiye": {
   "ceyrek": {
@@ -26,7 +26,7 @@
    "satis": 41517.25,
    "kod": "YENİ ATA"
   },
-  "zaman": "2026-12-26T00:14:31+03:00",
+  "zaman": "2026-12-26T04:14:57+03:00",
   "kaynak": "IAR Platform · Ziynet"
  }
 }
