@@ -290,7 +290,7 @@
   .t-title[data-duz]{background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%;display:block}
   ul.list li.duzen{display:block}
   ul.list li.duzen form{margin-top:0}
-  #geri-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:30;
+  #geri-bar{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;z-index:30;
     bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);
     background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 12px 10px 16px;font-size:13.5px;
     box-shadow:0 10px 28px rgba(0,0,0,.28)}
@@ -359,6 +359,9 @@
         <div class="f"><input type="text" id="g-baslik" placeholder="Yeni görev ya da ödev" required></div>
         <div class="f-s"><select id="g-ders"></select></div>
         <div class="f-s"><input type="date" id="g-teslim" aria-label="Teslim tarihi"></div>
+        <div class="f-s"><select id="g-tekrar" aria-label="Tekrar">
+          <option value="">Tekrar yok</option><option value="hafta">Her hafta</option>
+          <option value="ay">Her ay</option><option value="yil">Her yıl</option></select></div>
         <button class="go" type="submit">Ekle</button>
       </form>
     </div>
@@ -544,7 +547,7 @@
 
 <script>
 /* ===== ortak ===== */
-const SURUM = "31.12 06:14";
+const SURUM = "31.12 06:25";
 const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUN = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 const GUNU = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
@@ -880,6 +883,30 @@ function dersSinifi(ad){
   return DERS_SINIF[ad];
 }
 
+/* --- tekrarlayan gorevler ---
+   tekrar: "hafta" | "ay" | "yil", tgun: ayin asil gunu (31'i subatta 28'e duser, martta yine 31 olur).
+   Gorev bitince siradaki olusur. Kimligi tarihten turer: iki cihazda ayni anda bitirilse de tek kayit kalir. */
+const TEKRAR = {hafta: "her hafta", ay: "her ay", yil: "her yıl"};
+function sonrakiTarih(t, tekrar, tgun, bugunku = bugunIso){
+  let [y, a, g] = t.split("-").map(Number), s;
+  const gun = tgun || g, yaz = (y, a, g) => new Date(Date.UTC(y, a - 1, g)).toISOString().slice(0, 10);
+  do {
+    if (tekrar === "hafta") g += 7;
+    else { if (tekrar === "ay") a++; else y++;
+           if (a > 12) { a = 1; y++; }
+           g = Math.min(gun, new Date(Date.UTC(y, a, 0)).getUTCDate()); }
+    s = yaz(y, a, g);
+  } while (s < bugunku);                     // gec bitirilen, gecmise yeni gorev acmasin
+  return s;
+}
+function tekrarAlanlari(tekrar, teslim){
+  return tekrar && teslim ? {tekrar, tgun: +teslim.slice(8)} : {tekrar: "", tgun: 0};
+}
+function tekrarTarihSart(tarihEl, tekrar){   // tekrar secilip tarih bos birakilirsa uyar
+  tarihEl.setCustomValidity(tekrar && !tarihEl.value ? "Tekrar için bir tarih seç." : "");
+  return tarihEl.reportValidity();
+}
+
 let duzenlenen = null;                       // su an duzenlenen gorevin kimligi
 function gorevDuzenle(g){
   const dersler = [...new Set([...dersAdlari(), ...(g.ders ? [g.ders] : [])])];
@@ -888,6 +915,8 @@ function gorevDuzenle(g){
     <div class="f-s"><select name="ders" aria-label="Ders"><option value="">Ders yok</option>${
       dersler.map(d => `<option${d === g.ders ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
     <div class="f-s"><input type="date" name="teslim" value="${esc(g.teslim || "")}" aria-label="Teslim tarihi"></div>
+    <div class="f-s"><select name="tekrar" aria-label="Tekrar"><option value="">Tekrar yok</option>${
+      Object.entries(TEKRAR).map(([k,v]) => `<option value="${k}"${k === g.tekrar ? " selected" : ""}>${v[0].toUpperCase() + v.slice(1)}</option>`).join("")}</select></div>
     <button class="go" type="submit">Kaydet</button>
     <button class="go ikincil" type="button" data-vazgec>Vazgeç</button></form></li>`;
 }
@@ -903,7 +932,7 @@ function gorevSatiri(g){
     <button class="tick" data-durum="${esc(g.durum)}" aria-label="Durumu değiştir">${im}</button>
     <div class="grow">
       <button type="button" class="t-title${g.durum==="bitti"?" done":""}" data-duz="${esc(g.id)}" title="Düzenle">${esc(g.baslik)}</button>
-      <div class="t-sub">${g.ders ? `<span class="dersrozet ${dersSinifi(g.ders)}">${esc(g.ders)}</span> ` : ""}${esc(tarih)}</div>
+      <div class="t-sub">${g.ders ? `<span class="dersrozet ${dersSinifi(g.ders)}">${esc(g.ders)}</span> ` : ""}${esc(tarih)}${TEKRAR[g.tekrar] ? ` · <span style="white-space:nowrap">↻ ${TEKRAR[g.tekrar]}</span>` : ""}</div>
     </div>
     ${n !== null && g.durum !== "bitti" ? `<span class="chip${sinif}">${gunMetni(n)}</span>` : ""}
     <button class="x" data-sil="${esc(g.id)}" aria-label="Sil">×</button></li>`;
@@ -1100,11 +1129,16 @@ document.getElementById("g-ders").addEventListener("change", e => { if (e.target
 document.getElementById("gorev-form").addEventListener("submit", e => {
   e.preventDefault();
   const baslik = document.getElementById("g-baslik").value.trim();
-  if (!baslik) return;
+  const tarih = document.getElementById("g-teslim"), tekrar = document.getElementById("g-tekrar").value;
+  if (!baslik || !tekrarTarihSart(tarih, tekrar)) return;
   gorevler.push({id: yeniKimlik(), g: simdi(), baslik, ders: document.getElementById("g-ders").value,
-                 teslim: document.getElementById("g-teslim").value, durum: "acik"});
+                 teslim: tarih.value, durum: "acik", ...(tekrar ? tekrarAlanlari(tekrar, tarih.value) : {})});
   kaydet("m_gorevler", gorevler); senkYaz("gorevler"); e.target.reset(); mGorevler();
 });
+/* uyari kutusu dogru deger girilince kalksin (yoksa form bir daha gonderilemez) */
+["input", "change"].forEach(olay => document.addEventListener(olay, e => {
+  e.target.form?.querySelectorAll('input[type="date"]').forEach(x => x.setCustomValidity(""));
+}));
 document.getElementById("gorevler").addEventListener("click", e => {
   if (e.target.closest("li.duzen") && !e.target.closest("[data-vazgec]")) return;
   if (e.target.id === "gecmis-ac") { gecmisAcik = !gecmisAcik; duzenBitir(); return; }
@@ -1124,9 +1158,20 @@ document.getElementById("gorevler").addEventListener("click", e => {
   const t = e.target.closest(".tick");
   if (!t) return;
   duzenlenen = null;
-  const id = t.closest("li").dataset.id, sira = {acik:"yapiliyor", yapiliyor:"bitti", bitti:"acik"};
-  gorevler = gorevler.map(g => g.id === id ? {...g, durum: sira[g.durum] || "yapiliyor", g: simdi()} : g);
-  kaydet("m_gorevler", gorevler); senkYaz("gorevler"); mGorevler();
+  const g0 = gorevler.find(g => g.id === t.closest("li").dataset.id);
+  if (!g0) return;
+  const durum = {acik:"yapiliyor", yapiliyor:"bitti", bitti:"acik"}[g0.durum] || "yapiliyor";
+  const yaz = liste => { gorevler = liste; kaydet("m_gorevler", gorevler); senkYaz("gorevler"); mGorevler(); };
+  const degis = (yeni, siradakiSil) => gorevler.map(g => g.id === g0.id ? {...g, durum: yeni, g: simdi()}
+    : siradakiSil && g.id === g0.siradaki && g.durum === "acik" ? {...g, s: 1, g: simdi()} : g);
+  if (durum !== "bitti" || !TEKRAR[g0.tekrar] || !g0.teslim) { yaz(degis(durum, g0.durum === "bitti")); return; }
+
+  const kok = g0.kok || g0.id, teslim = sonrakiTarih(g0.teslim, g0.tekrar, g0.tgun), id = `${kok}-t${teslim}`;
+  const {s: _s, siradaki: _x, ...govde} = g0;
+  const yeni = {...govde, id, kok, teslim, durum: "acik", g: simdi()};
+  yaz([...gorevler.filter(g => g.id !== id).map(g => g.id === g0.id ? {...g, durum, siradaki: id, g: simdi()} : g), yeni]);
+  geriAlSun(`Bitti · sıradaki ${+teslim.slice(8)} ${AY[+teslim.slice(5,7)-1]} ${teslim.slice(0,4)}`, () => {
+    g0.siradaki = id; yaz(degis(g0.durum, true)); });
 });
 function duzenBitir(acilacak = null){          // duzenlemeyi kapat; kimlik verilirse onu ac
   duzenlenen = null;
@@ -1138,8 +1183,9 @@ function duzenBitir(acilacak = null){          // duzenlemeyi kapat; kimlik veri
 document.getElementById("gorevler").addEventListener("submit", e => {
   e.preventDefault();
   const id = e.target.closest("li.duzen")?.dataset.id, a = e.target.elements, baslik = a.baslik.value.trim();
-  if (!id || !baslik) return;
-  gorevler = gorevler.map(g => g.id === id ? {...g, baslik, ders: a.ders.value, teslim: a.teslim.value, g: simdi()} : g);
+  if (!id || !baslik || !tekrarTarihSart(a.teslim, a.tekrar.value)) return;
+  gorevler = gorevler.map(g => g.id !== id ? g : {...g, baslik, ders: a.ders.value, teslim: a.teslim.value, g: simdi(),
+    ...(a.tekrar.value === (g.tekrar || "") && a.teslim.value === g.teslim ? {} : tekrarAlanlari(a.tekrar.value, a.teslim.value))});
   kaydet("m_gorevler", gorevler); senkYaz("gorevler"); duzenBitir();
 });
 
