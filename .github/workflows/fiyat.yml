@@ -2,7 +2,9 @@ name: Fiyat tazele
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # 15 dakikada bir
+    # Istenen siklik; GitHub yogunlukta cogunu atlar (olculen: gunde 3-6 calisma).
+    # Uygulama aradaki farki canli onsla kapatir. Saat basi en yogun an, o yuzden kaydirildi.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,7 +12,7 @@ permissions:
 
 concurrency:
   group: fiyat
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   tazele:

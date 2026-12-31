@@ -287,6 +287,17 @@
   nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);
     width:30px;height:2.5px;border-radius:2px;background:var(--acc)}
   nav.tabs svg{display:block}
+  .t-title[data-duz]{background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%;display:block}
+  ul.list li.duzen{display:block}
+  ul.list li.duzen form{margin-top:0}
+  #geri-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:30;
+    bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);
+    background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 12px 10px 16px;font-size:13.5px;
+    box-shadow:0 10px 28px rgba(0,0,0,.28)}
+  #geri-bar[hidden]{display:none}
+  #geri-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #geri-bar button{flex:0 0 auto;background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer;padding:4px 6px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -456,7 +467,7 @@
   </section>
 
   <footer>
-    Fiyat IAR Platform'un açık servisinden 15 dakikada bir tazelenir; hesap telefonunda yapılır.<br>
+    Fiyat, IAR Platform'un son kotasyonuna anlık ons hareketi eklenerek hesaplanır; hesap telefonunda yapılır.<br>
     <span class="senk">bulut: bağlanıyor…</span><br>
     Kâr/zarar bozdurma fiyatıyla. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.
   </footer>
@@ -510,6 +521,8 @@
   </footer>
 </main>
 
+<div id="geri-bar" role="status" hidden><span></span><button type="button">Geri al</button></div>
+
 <nav class="tabs" role="tablist">
   <button id="t-merkez" role="tab" aria-selected="true" aria-controls="v-merkez">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -531,7 +544,7 @@
 
 <script>
 /* ===== ortak ===== */
-const SURUM = "31.12 05:39";
+const SURUM = "31.12 06:14";
 const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUN = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 const GUNU = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
@@ -867,15 +880,29 @@ function dersSinifi(ad){
   return DERS_SINIF[ad];
 }
 
+let duzenlenen = null;                       // su an duzenlenen gorevin kimligi
+function gorevDuzenle(g){
+  const dersler = [...new Set([...dersAdlari(), ...(g.ders ? [g.ders] : [])])];
+  return `<li class="duzen" data-id="${esc(g.id)}"><form>
+    <div class="f"><input type="text" name="baslik" value="${esc(g.baslik)}" aria-label="Görev" required></div>
+    <div class="f-s"><select name="ders" aria-label="Ders"><option value="">Ders yok</option>${
+      dersler.map(d => `<option${d === g.ders ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
+    <div class="f-s"><input type="date" name="teslim" value="${esc(g.teslim || "")}" aria-label="Teslim tarihi"></div>
+    <button class="go" type="submit">Kaydet</button>
+    <button class="go ikincil" type="button" data-vazgec>Vazgeç</button></form></li>`;
+}
+
 function gorevSatiri(g){
+  if (g.id === duzenlenen) return gorevDuzenle(g);
   const n = g.teslim ? gunFark(g.teslim) : null;
   const sinif = n === null || g.durum === "bitti" ? "" : n < 0 ? " crit" : n <= 3 ? " crit" : n <= 10 ? " warn" : "";
   const im = g.durum === "bitti" ? "✓" : g.durum === "yapiliyor" ? "◐" : "";
-  const tarih = g.teslim ? `${+g.teslim.slice(8)} ${AY[+g.teslim.slice(5,7)-1]}` : "tarihsiz";
+  const yil = g.teslim && g.teslim.slice(0,4) !== bugunIso.slice(0,4) ? " " + g.teslim.slice(0,4) : "";   // baska yilsa yaz
+  const tarih = g.teslim ? `${+g.teslim.slice(8)} ${AY[+g.teslim.slice(5,7)-1]}${yil}` : "tarihsiz";
   return `<li data-id="${esc(g.id)}">
     <button class="tick" data-durum="${esc(g.durum)}" aria-label="Durumu değiştir">${im}</button>
     <div class="grow">
-      <div class="t-title${g.durum==="bitti"?" done":""}">${esc(g.baslik)}</div>
+      <button type="button" class="t-title${g.durum==="bitti"?" done":""}" data-duz="${esc(g.id)}" title="Düzenle">${esc(g.baslik)}</button>
       <div class="t-sub">${g.ders ? `<span class="dersrozet ${dersSinifi(g.ders)}">${esc(g.ders)}</span> ` : ""}${esc(tarih)}</div>
     </div>
     ${n !== null && g.durum !== "bitti" ? `<span class="chip${sinif}">${gunMetni(n)}</span>` : ""}
@@ -884,6 +911,7 @@ function gorevSatiri(g){
 
 let gecmisAcik = false;
 function mGorevler(){
+  if (duzenlenen && document.querySelector("#gorevler li.duzen")) return;   // esitleme yazilani silmesin
   const hepsi = canli(gorevler);
   const acik = hepsi.filter(g => g.durum !== "bitti");
   const sirala = (a,b) => (a.teslim || "9999") < (b.teslim || "9999") ? -1 : 1;
@@ -1078,15 +1106,55 @@ document.getElementById("gorev-form").addEventListener("submit", e => {
   kaydet("m_gorevler", gorevler); senkYaz("gorevler"); e.target.reset(); mGorevler();
 });
 document.getElementById("gorevler").addEventListener("click", e => {
-  if (e.target.id === "gecmis-ac") { gecmisAcik = !gecmisAcik; mGorevler(); return; }
+  if (e.target.closest("li.duzen") && !e.target.closest("[data-vazgec]")) return;
+  if (e.target.id === "gecmis-ac") { gecmisAcik = !gecmisAcik; duzenBitir(); return; }
+  if (e.target.closest("[data-vazgec]")) { duzenBitir(); return; }
+  const duz = e.target.closest("[data-duz]");
+  if (duz) { duzenBitir(duz.dataset.duz); return; }
   const sil = e.target.closest("[data-sil]");
-  if (sil) { gorevler = gorevler.map(g => g.id === sil.dataset.sil ? {...g, s: 1, g: simdi()} : g);
-             kaydet("m_gorevler", gorevler); senkYaz("gorevler"); mGorevler(); return; }
+  if (sil) {
+    const eski = gorevler.find(g => g.id === sil.dataset.sil);
+    const uygula = yeni => { gorevler = gorevler.map(g => g.id === eski.id ? {...yeni, g: simdi()} : g);
+                             kaydet("m_gorevler", gorevler); senkYaz("gorevler"); duzenBitir(); };
+    if (!eski) return;
+    uygula({...eski, s: 1});
+    geriAlSun(`Silindi: ${eski.baslik}`, () => uygula(eski));
+    return;
+  }
   const t = e.target.closest(".tick");
   if (!t) return;
+  duzenlenen = null;
   const id = t.closest("li").dataset.id, sira = {acik:"yapiliyor", yapiliyor:"bitti", bitti:"acik"};
   gorevler = gorevler.map(g => g.id === id ? {...g, durum: sira[g.durum] || "yapiliyor", g: simdi()} : g);
   kaydet("m_gorevler", gorevler); senkYaz("gorevler"); mGorevler();
+});
+function duzenBitir(acilacak = null){          // duzenlemeyi kapat; kimlik verilirse onu ac
+  duzenlenen = null;
+  document.querySelector("#gorevler li.duzen")?.remove();
+  duzenlenen = acilacak;
+  mGorevler();
+  if (acilacak) document.querySelector("#gorevler li.duzen input")?.focus();
+}
+document.getElementById("gorevler").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = e.target.closest("li.duzen")?.dataset.id, a = e.target.elements, baslik = a.baslik.value.trim();
+  if (!id || !baslik) return;
+  gorevler = gorevler.map(g => g.id === id ? {...g, baslik, ders: a.ders.value, teslim: a.teslim.value, g: simdi()} : g);
+  kaydet("m_gorevler", gorevler); senkYaz("gorevler"); duzenBitir();
+});
+
+/* silinen kaydi sekiz saniye icinde geri getirme */
+let geriAlSaat = null, geriAlIs = null;
+function geriAlSun(metin, is){
+  const b = document.getElementById("geri-bar");
+  geriAlIs = is; b.querySelector("span").textContent = metin; b.hidden = false;
+  clearTimeout(geriAlSaat);
+  geriAlSaat = setTimeout(() => { b.hidden = true; geriAlIs = null; }, 8000);
+}
+document.querySelector("#geri-bar button").addEventListener("click", () => {
+  const is = geriAlIs; clearTimeout(geriAlSaat); geriAlIs = null;
+  document.getElementById("geri-bar").hidden = true;
+  is?.();
 });
 document.getElementById("not-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -1098,7 +1166,12 @@ document.getElementById("not-form").addEventListener("submit", e => {
 document.getElementById("notlar").addEventListener("click", e => {
   const s = e.target.closest("[data-notsil]");
   if (!s) return;
-  notlar = notlar.map(n => n.id === s.dataset.notsil ? {...n, s: 1, g: simdi()} : n); kaydet("m_notlar", notlar); senkYaz("notlar"); mNotlar();
+  const eski = notlar.find(n => n.id === s.dataset.notsil);
+  if (!eski) return;
+  const uygula = yeni => { notlar = notlar.map(n => n.id === eski.id ? {...yeni, g: simdi()} : n);
+                           kaydet("m_notlar", notlar); senkYaz("notlar"); mNotlar(); };
+  uygula({...eski, s: 1});
+  geriAlSun("Not silindi", () => uygula(eski));
 });
 document.getElementById("disa-aktar").addEventListener("click", async e => {
   const veri = JSON.stringify({gorevler: canli(gorevler), calisma: canli(calisma).slice(-60),
@@ -1410,7 +1483,7 @@ function ipucuYaz(){
 
   if (g.v) satir.push(`Güncel ${tur === "satim" ? "alış" : "satış"}: <b>${tl(g.v)}</b> / ${sikke ? "adet" : "gram"}`
     + (g.tahmin ? ` · 999.9 gram fiyatından tahmin, sarrafiye primi hariç`
-                : ` <span class="ok">· canlı IAR fiyatı</span>`));
+                : ` <span class="ok">· canlı fiyat</span>`));
 
   const hata = girdiHatasi(cins, mikHam, fiyHam, tur) || formHata;
   if (hata) satir.push(`<span class="yanlis">${hata}</span>`);
@@ -1550,19 +1623,34 @@ function aGrafik(d){
     ${veri.map((v,i) => (i % Math.ceil(veri.length/5) === 0 || i===veri.length-1)
       ? `<text x="${xs[i].toFixed(1)}" y="${H-8}" text-anchor="${i===veri.length-1?"end":i===0?"start":"middle"}" font-size="10.5" fill="var(--muted)">${kisaT(v.t)}</text>` : "").join("")}</svg>`;
 }
+/* Canli fiyat: IAR'in son kotasyonu (fiyat.json, gunde birkac kez yenilenir) x ons o andan beri ne kadar oynadiysa.
+   Ons, anahtarsiz ve herkese acik gold-api.com'dan gelir; ulasilamazsa IAR kotasyonu oldugu gibi kullanilir. */
+async function canliOns(){
+  const k = new AbortController(), z = setTimeout(() => k.abort(), 6000);
+  try {
+    const r = await fetch("https://api.gold-api.com/price/XAU",
+                          {cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: k.signal});
+    const d = r.ok ? await r.json() : null;
+    return d && d.price > 0 ? {ons: +d.price, zaman: d.updatedAt} : null;
+  } catch { return null; } finally { clearTimeout(z); }
+}
 async function fiyatCek(){
   const btn = document.getElementById("yenile");
   btn.dataset.yukleniyor = "1";
   try {
-    const r = await fetch("fiyat.json?t=" + Date.now(), {cache:"no-store"});
+    const [r, c] = await Promise.all([fetch("fiyat.json?t=" + Date.now(), {cache:"no-store"}), canliOns()]);
     if (!r.ok) throw new Error("servis " + r.status);
     const d = await r.json();
     if (!d.alis || !d.ons || !d.kur) throw new Error("eksik veri");
-    fiyat = {alis:d.alis, satis:d.satis, ons:d.ons, kur:d.kur, zaman:d.zaman};
+    const oran = c ? c.ons / (d.ref_ons || d.ons) : 1;
+    const taze = !!c && new Date(c.zaman) > new Date(d.zaman) && Math.abs(oran - 1) < .15;   // %15'ten buyuk fark veri hatasidir
+    const x = v => taze && v ? +(v * oran).toFixed(2) : v;
+    fiyat = {alis:x(d.alis), satis:x(d.satis), ons:x(d.ons), kur:d.kur, zaman: taze ? c.zaman : d.zaman, taban: d.zaman};
     kaydet("a_fiyat", fiyat);
-    if (d.sarrafiye) { sarrafiye = d.sarrafiye; kaydet("a_sarrafiye", sarrafiye); }   // yoksa son bilineni koru
+    if (d.sarrafiye) { sarrafiye = Object.fromEntries(Object.entries(d.sarrafiye).map(([k,v]) =>
+                         [k, v && v.alis ? {...v, alis: x(v.alis), satis: x(v.satis)} : v])); kaydet("a_sarrafiye", sarrafiye); }   // yoksa son bilineni koru
     ipucuYaz();
-    const satir = {t: bugunIso, a: d.alis, o: d.ons, k: d.kur, s: "IAR"};
+    const satir = {t: bugunIso, a: fiyat.alis, o: fiyat.ons, k: fiyat.kur, s: "IAR"};
     const son = gecmis[gecmis.length-1];
     if (son && son.t === bugunIso) gecmis[gecmis.length-1] = satir; else gecmis.push(satir);
     kaydet("a_gecmis", gecmis);
@@ -1647,8 +1735,12 @@ document.getElementById("i-guncel").addEventListener("click", () => {
 document.getElementById("islemler").addEventListener("click", e => {
   const s = e.target.closest("[data-isil]");
   if (!s) return;
-  islemler = islemler.map((i,ix) => String(i.id ?? ix) === s.dataset.isil ? {...i, s: 1, g: simdi()} : i);
-  kaydet("a_islemler", islemler); senkYaz("islemler"); aRender();
+  const eski = islemler.find((i,ix) => String(i.id ?? ix) === s.dataset.isil);
+  if (!eski) return;
+  const uygula = yeni => { islemler = islemler.map(i => i.id === eski.id ? {...yeni, g: simdi()} : i);
+                           kaydet("a_islemler", islemler); senkYaz("islemler"); aRender(); };
+  uygula({...eski, s: 1});
+  geriAlSun("Altın işlemi silindi", () => uygula(eski));
 });
 
 /* ===== acilis ===== */
@@ -1662,6 +1754,16 @@ mRender();
 aRender();
 cinsUyarla();
 document.getElementById("surum").textContent = "sürüm " + SURUM;
+
+/* gece acik kalan uygulama dunun tarihinde kalmasin; bir sey yaziliyorsa bekle */
+function gunDegisti(){
+  if (document.hidden || iso(new Date()) === bugunIso) return;
+  const a = document.activeElement;
+  if (duzenlenen || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) || document.getElementById("n-metin").value) return;
+  location.reload();
+}
+document.addEventListener("visibilitychange", gunDegisti);
+setInterval(gunDegisti, 60000);
 
 /* yeni surum varsa kendini tazele; onbellek inat ederse elle dugme goster */
 async function surumKontrol(){
@@ -1867,6 +1969,7 @@ if (sifirlamaModu) {                 // e-postadaki baglantiyla geldi: once yeni
 veriYukle().then(fiyatCek);
 namazYukle();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { fiyatCek(); senkOku(); } });
+setInterval(() => { if (!document.hidden && document.documentElement.dataset.app === "altin") fiyatCek(); }, 60000);
 setInterval(() => { if (!document.hidden) senkOku(); }, 45000);
 
 function bekleyenleriGonder(){

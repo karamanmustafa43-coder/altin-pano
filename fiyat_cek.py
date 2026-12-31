@@ -117,6 +117,22 @@ fiyat = {
     "zaman": simdi.isoformat(timespec="seconds"),
     "kaynak": "IAR Platform · ALTIN KG/TRY",
 }
+def ons_referansi():
+    """IAR okundugu andaki bagimsiz ons fiyati. Uygulama ayni kaynagin simdiki degerini buna bolup
+    IAR fiyatini guncel ons hareketi kadar kaydirir. Alinamazsa alan yazilmaz, uygulama 'ons'a duser."""
+    try:
+        r = urllib.request.Request("https://api.gold-api.com/price/XAU", headers={"User-Agent": "delta-pano"})
+        with urllib.request.urlopen(r, timeout=20) as y:
+            v = float(json.load(y)["price"])
+        return round(v, 2) if abs(v / fiyat["ons"] - 1) < 0.02 else None
+    except Exception as e:
+        print("ons referansi alinamadi:", e)
+        return None
+
+
+ref = ons_referansi()
+if ref:
+    fiyat["ref_ons"] = ref
 sarrafiye = sarrafiye_cek()
 if sarrafiye:
     fiyat["sarrafiye"] = sarrafiye
