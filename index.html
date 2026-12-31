@@ -103,43 +103,12 @@
   .shead h2::before{content:"";width:14px;height:2px;background:var(--acc);border-radius:1px;opacity:.85}
   .shead .meta{font-size:12.5px;color:var(--muted)}
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .panel.olcum{background-image:
-      repeating-linear-gradient(to right, var(--izgara) 0 1px, transparent 1px 100%),
-      repeating-linear-gradient(to bottom, var(--izgara) 0 1px, transparent 1px 100%);
-    background-size:18px 18px;background-position:-1px -1px}
   .seg{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}
   .seg button{border:0;background:none;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;
     color:var(--muted);cursor:pointer;font-family:inherit}
   .seg button[aria-pressed="true"]{background:var(--acc-soft);color:var(--acc-ink)}
   svg text{font-family:"IBM Plex Mono",monospace}
 
-  /* calisma */
-  .studio{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-  .ring{flex:0 0 auto;position:relative;width:124px;height:124px}
-  .ring svg{display:block;transform:rotate(-90deg)}
-  .ring .dolu{transition:stroke-dasharray .7s cubic-bezier(.22,.9,.3,1)}
-  .ring .ic b{font-variant-numeric:tabular-nums}
-  .ring .ic{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-  .ring .ic b{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;display:block;line-height:1.1}
-  .ring .ic span{font-size:11px;color:var(--muted)}
-  .ctrl{flex:1 1 230px;min-width:210px}
-  .timer{font-family:"IBM Plex Mono",monospace;font-size:36px;font-weight:600;line-height:1.05;letter-spacing:-.02em;
-    display:flex;align-items:center;gap:9px}
-  .timer.idle{color:var(--muted)}
-  .timer.aktif{color:var(--acc)}
-  .timer .nabiz{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:0 0 auto;
-    animation:nabiz 1.6s ease-in-out infinite}
-  .timer.idle .nabiz{display:none}
-  @keyframes nabiz{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-  .streak{font-size:12.5px;color:var(--ink-2)}
-  .streak b{color:var(--acc-ink)}
-  .goal{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:10px}
-  .goal button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);
-    color:var(--ink-2);font-size:16px;line-height:1;cursor:pointer;padding:0}
-  .dagilim{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .dg{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink)}
-  .dg em{font-style:normal;font-weight:400;opacity:.8}
 
   .dblok{padding:10px 0;border-bottom:1px solid var(--line)}
   .dblok:last-of-type{border-bottom:0}
@@ -232,13 +201,10 @@
   .f{flex:1 1 130px} .f-s{flex:0 0 132px}
   button.go{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}
   button.go.big{padding:12px 22px;font-size:16px;border-radius:12px}
-  button.go.stop{background:var(--down)}
   button.go.ikincil{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);padding:10px 14px;font-weight:500}
-  .quick{display:flex;gap:6px;flex-wrap:wrap}
-  .quick button{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;
-    font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-2);transition:transform .12s ease, background .15s ease}
-  .quick button:active{transform:scale(.96)}
-  #c-ders-rozet button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+  .goal{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:10px}
+  .goal button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);
+    color:var(--ink-2);font-size:16px;line-height:1;cursor:pointer;padding:0}
   .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px}
   :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   .empty{color:var(--muted);font-size:13.5px;padding:10px 0}
@@ -384,38 +350,6 @@
         <div class="f-s"><input type="date" id="g-teslim" aria-label="Teslim tarihi"></div>
         <button class="go" type="submit">Ekle</button>
       </form>
-    </div>
-  </section>
-
-  <section>
-    <div class="shead"><h2>Çalışma</h2><div class="meta" id="c-meta">bu hafta</div></div>
-    <div class="panel olcum">
-      <div class="studio">
-        <div class="ring" id="ring"></div>
-        <div class="ctrl">
-          <div class="timer idle" id="timer">00:00</div>
-          <div class="streak" id="streak">—</div>
-          <div class="row quick" id="c-ders-rozet" role="group" aria-label="Ders seç"></div>
-          <select id="c-ders" aria-label="Ders" hidden></select>
-          <div class="row">
-            <button class="go big" id="sayac-btn" type="button">Başlat</button>
-            <button class="x" id="sayac-iptal" type="button" hidden>iptal</button>
-          </div>
-          <div class="row quick" id="c-dk" aria-label="Elle süre ekle">
-            <button type="button" data-dk="30">+30 dk</button>
-            <button type="button" data-dk="60">+1 sa</button>
-            <button type="button" data-dk="90">+1,5 sa</button>
-          </div>
-          <div class="goal" id="goal">Haftalık hedef
-            <button type="button" data-hedef="-30" aria-label="Azalt">−</button>
-            <b class="mono" id="hedef-v" style="color:var(--ink-2)">—</b>
-            <button type="button" data-hedef="30" aria-label="Artır">+</button>
-          </div>
-        </div>
-      </div>
-      <div class="dagilim" id="dagilim"></div>
-      <div id="c-grafik" style="margin-top:14px"></div>
-      <div id="c-kayitlar"></div>
     </div>
   </section>
 
@@ -597,7 +531,7 @@
 
 <script>
 /* ===== ortak ===== */
-const SURUM = "04.11 22:15";
+const SURUM = "31.12 05:39";
 const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUN = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 const GUNU = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
@@ -605,7 +539,6 @@ const tl = (v,i) => (v<0?"-":i?"+":"") + Math.abs(v).toLocaleString("tr-TR",{min
 const usdF = (v,i) => (v<0?"-":i?"+":"") + "$" + Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const yzd = v => (v>=0?"+":"−") + Math.abs(v).toFixed(2).replace(".",",") + "%";
 const binlik = v => Math.round(v).toLocaleString("tr-TR");
-const sureMetni = dk => dk >= 60 ? (dk/60).toFixed(dk%60?1:0).replace(".",",")+" sa" : dk+" dk";
 const kisaT = t => `${+t.slice(8)} ${AY[+t.slice(5,7)-1]}`;
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const iki = n => String(n).padStart(2,"0");
@@ -712,7 +645,7 @@ async function cikisYap(){
   location.reload();
 }
 
-const ANAHTARLAR = {gorevler:"m_gorevler", calisma:"m_calisma", notlar:"m_notlar", islemler:"a_islemler", ayarlar:"m_ayarlar", prog:"m_prog", takvim:"m_takvim", sayac:"m_sayac"};
+const ANAHTARLAR = {gorevler:"m_gorevler", calisma:"m_calisma", notlar:"m_notlar", islemler:"a_islemler", ayarlar:"m_ayarlar", prog:"m_prog", takvim:"m_takvim"};
 let senkDurum = "bekliyor", senkZaman = {};
 const yazilmamis = new Set();
 try { senkZaman = JSON.parse(localStorage.getItem("senk_zaman") || "{}"); } catch {}
@@ -728,8 +661,7 @@ function senkDurumYaz(d){
 
 const bekleyen = {};
 function senkYaz(ad){
-  const yerel = ad === "sayac" ? (sayac || {bos: true})
-    : {gorevler, calisma, notlar, islemler, prog, takvim, ayarlar: {hedef: hedefDk, namaz: duzelt}}[ad];
+  const yerel = {gorevler, calisma, notlar, islemler, prog, takvim, ayarlar: {hedef: hedefDk, namaz: duzelt}}[ad];
   senkZaman[ad] = new Date().toISOString();
   try { localStorage.setItem("senk_zaman", JSON.stringify(senkZaman)); } catch {}
   clearTimeout(bekleyen[ad]);
@@ -782,17 +714,6 @@ async function senkOku(){
       else if (ad === "calisma") { calisma = v; kaydet("m_calisma", v); }
       else if (ad === "notlar") { notlar = v; kaydet("m_notlar", v); }
       else if (ad === "islemler") { islemler = v; kaydet("a_islemler", v); }
-      else if (ad === "sayac") {                                   // diger cihazda calisan sayac
-        const uzak = v && v.bas ? v : null;
-        const ayni = (uzak?.bas || 0) === (sayac?.bas || 0);
-        if (!ayni) {
-          clearInterval(tik);
-          sayac = uzak;
-          if (sayac) { kaydet("m_sayac", sayac); document.getElementById("c-ders").value = sayac.ders || ""; rozetleriDoldur(); tik = setInterval(sayacYaz, 1000); }
-          else { try { localStorage.removeItem("m_sayac"); } catch {} }
-          sayacYaz();
-        }
-      }
       else if (ad === "prog") { prog = v; kaydet("m_prog", v); seceneklerDoldur(); }
       else if (ad === "takvim") { takvim = v; kaydet("m_takvim", v); }
       else if (ad === "ayarlar") {
@@ -812,7 +733,7 @@ async function senkOku(){
 let gorevler = yukle("m_gorevler", []), calisma = yukle("m_calisma", []), notlar = yukle("m_notlar", []);
 let hedefDk = yukle("m_hedef", 600), prog = yukle("m_prog", null), takvim = yukle("m_takvim", []);
 let islemler = yukle("a_islemler", []), gecmis = yukle("a_gecmis", []), enflasyon = yukle("a_enflasyon", {});
-let fiyat = yukle("a_fiyat", null), sarrafiye = yukle("a_sarrafiye", null), aralik = 7, sayac = null, tik = null;
+let fiyat = yukle("a_fiyat", null), sarrafiye = yukle("a_sarrafiye", null), aralik = 7;
 
 /* baglantidaki #v=... ilk kurulum: veri sunucuya gitmez */
 const tohumlanan = new Set();
@@ -852,27 +773,10 @@ document.getElementById("t-namaz").addEventListener("click", () => sekme("namaz"
 /* ===== MERKEZ ===== */
 const dersAdlari = () => (prog?.dersler || []).map(d => d.kod);
 function seceneklerDoldur(){
-  const ek = ["Diğer"];
-  const c = document.getElementById("c-ders"), g = document.getElementById("g-ders");
-  const oncekiC = c.value, oncekiG = g.value;
-  const yeni = `<option value="__yeni">+ Yeni ders ekle…</option>`;
-  c.innerHTML = [...dersAdlari(), ...ek].map(d => `<option>${esc(d)}</option>`).join("") + yeni;
-  g.innerHTML = `<option value="">Ders yok</option>` + dersAdlari().map(d => `<option>${esc(d)}</option>`).join("") + yeni;
-  if ([...c.options].some(o => o.value === oncekiC)) c.value = oncekiC;
-  if ([...g.options].some(o => o.value === oncekiG)) g.value = oncekiG;
-  const son = yukle("m_son_ders", "");
-  if (son && [...c.options].some(o => o.value === son)) c.value = son;
-  if (!c.value || c.value === "__yeni") c.selectedIndex = 0;
-  rozetleriDoldur();
-}
-
-function rozetleriDoldur(){
-  const c = document.getElementById("c-ders"), ek = ["Diğer"];
-  document.getElementById("c-ders-rozet").innerHTML =
-    [...dersAdlari().map(d => [d, false]), ...ek.map(d => [d, true])].map(([d, sabit]) =>
-      `<button type="button" data-sec="${esc(d)}" data-ders="${esc(d)}"${sabit ? ' data-sabit="1"' : ""}
-        aria-pressed="${c.value === d}">${esc(d)}</button>`).join("") +
-    `<button type="button" data-sec="__yeni" aria-label="Yeni ders ekle">+</button>`;
+  const g = document.getElementById("g-ders"), onceki = g.value;
+  g.innerHTML = `<option value="">Ders yok</option>` + dersAdlari().map(d => `<option>${esc(d)}</option>`).join("") +
+    `<option value="__yeni">+ Yeni ders ekle…</option>`;
+  if ([...g.options].some(o => o.value === onceki)) g.value = onceki;
 }
 
 /* --- ders yonetimi --- */
@@ -917,7 +821,7 @@ function dersEditor(){
      </div>
      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">
        Aynı dersin farklı günlerde farklı saati varsa <b>+ Saat dilimi</b> ile ikinci satırı ekle.<br>
-       Gün seçmezsen ders haftalık programda görünmez, yalnızca çalışma kaydında seçilebilir.</div>`;
+       Gün seçmezsen ders haftalık programda görünmez, yalnızca görev eklerken seçilebilir.</div>`;
 }
 
 function mBaslik(){
@@ -933,9 +837,12 @@ function mBaslik(){
 }
 
 function haftaProgram(){
-  const s = document.getElementById("s-program");
-  if (!prog?.dersler?.length) { s.hidden = true; return; }
-  s.hidden = false;
+  if (!prog?.dersler?.length) {
+    document.getElementById("donem-meta").textContent = "";
+    document.getElementById("week").innerHTML =
+      `<div class="empty" style="grid-column:1/-1">Ders yok. Yeni dönem derslerini "Dersleri düzenle" ile ekleyebilirsin.</div>`;
+    return;
+  }
   const bas = prog.donem?.bas ? gunFark(prog.donem.bas) : 0;
   document.getElementById("donem-meta").textContent = bas > 0
     ? `${prog.donem.ad} · ${bas} gün sonra başlıyor` : (prog.donem?.ad || "");
@@ -951,72 +858,6 @@ function haftaProgram(){
         ? bugunkuler.map(x => `<div class="slot" data-ders="${esc(x.kod)}">${esc(x.kod)}<em>${esc(x.saat||"")}${x.bitis ? "<br>" + esc(x.bitis) : ""}</em></div>`).join("")
         : `<div class="slot" style="background:transparent;color:var(--muted);font-weight:400">—</div>`) + `</div>`;
   }).join("");
-}
-
-const sonGunler = () => [...Array(7)].map((_,i) => {
-  const d = new Date(bugun); d.setDate(d.getDate() - 6 + i);
-  const g = iso(d);
-  return {g, gun: GUN[(d.getDay()+6)%7], dk: canli(calisma).filter(c => c.tarih === g).reduce((a,c) => a + (c.dk||0), 0)};
-});
-
-function seri(){
-  const set = new Set(canli(calisma).filter(c => c.dk).map(c => c.tarih));
-  let n = 0, d = new Date(bugun);
-  if (!set.has(iso(d))) d.setDate(d.getDate() - 1);
-  while (set.has(iso(d))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
-
-function mCalisma(){
-  const gunler = sonGunler(), toplam = gunler.reduce((a,x) => a + x.dk, 0);
-  const oran = Math.min(1, hedefDk ? toplam/hedefDk : 0), R = 52, C = 2*Math.PI*R;
-  const tikler = [...Array(12)].map((_,k) => {
-    const a2 = k * 30 * Math.PI / 180, ic = R + 9, dis = R + (k % 3 === 0 ? 14 : 12);
-    return `<line x1="${(62+Math.cos(a2)*ic).toFixed(1)}" y1="${(62+Math.sin(a2)*ic).toFixed(1)}"
-                  x2="${(62+Math.cos(a2)*dis).toFixed(1)}" y2="${(62+Math.sin(a2)*dis).toFixed(1)}"
-                  stroke="var(--muted)" stroke-width="${k % 3 === 0 ? 1.6 : 1}" opacity="${k % 3 === 0 ? .55 : .3}"></line>`;
-  }).join("");
-  document.getElementById("ring").innerHTML =
-    `<svg viewBox="-6 -6 136 136" width="100%" height="100%">
-      ${tikler}
-      <circle cx="62" cy="62" r="${R}" fill="none" stroke="var(--line)" stroke-width="10"></circle>
-      <circle class="dolu" cx="62" cy="62" r="${R}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round"
-        stroke-dasharray="${(C*oran).toFixed(1)} ${C.toFixed(1)}"></circle></svg>
-    <div class="ic"><b>${toplam ? sureMetni(toplam) : "0 dk"}</b><span>hedefin %${Math.round(oran*100)}</span></div>`;
-
-  const dersDk = {};
-  canli(calisma).filter(c => gunler.some(g => g.g === c.tarih)).forEach(c => { dersDk[c.ders||"Diğer"] = (dersDk[c.ders||"Diğer"]||0) + (c.dk||0); });
-  document.getElementById("dagilim").innerHTML = Object.entries(dersDk).sort((a,b) => b[1]-a[1])
-    .map(([d,dk]) => `<span class="dg" data-ders="${esc(d)}">${esc(d)} <em>${sureMetni(dk)}</em></span>`).join("");
-
-  const s = seri();
-  document.getElementById("streak").innerHTML = s > 1 ? `<b>${s} gün</b> üst üste çalışma serisi`
-    : s === 1 ? `Seri başladı: <b>1 gün</b>` : `Seri yok — bugün kısa bir oturum yeter.`;
-  document.getElementById("hedef-v").textContent = sureMetni(hedefDk);
-  document.getElementById("c-meta").textContent = `hedef ${sureMetni(hedefDk)} · bu hafta ${sureMetni(toplam)}`;
-
-  const son = canli(calisma).slice(-8).reverse();
-  document.getElementById("c-kayitlar").innerHTML = son.length
-    ? `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:8px">
-        <div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Son kayıtlar</div>` +
-      son.map((c,i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13.5px;border-bottom:1px solid var(--line)">
-          <span style="flex:0 0 52px;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:12.5px">${c.tarih === bugunIso ? (c.saat || "bugün") : c.tarih.slice(8)+"."+c.tarih.slice(5,7)}</span>
-          <span style="flex:1 1 auto">${esc(c.ders || "Diğer")}</span>
-          <span style="font-family:'IBM Plex Mono',monospace;font-weight:600">${sureMetni(c.dk || 0)}</span>
-          <button class="x" data-csil="${esc(c.id ?? ("ix" + (canli(calisma).length - 1 - i)))}" aria-label="Bu kaydı sil">×</button>
-        </div>`).join("") + `</div>`
-    : "";
-
-  const enb = Math.max(60, ...gunler.map(x => x.dk)), W = 320, H = 104, bw = 26, bos = (W - 7*bw)/6;
-  document.getElementById("c-grafik").innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Son yedi günün çalışma süresi">
-      <line x1="0" y1="74.5" x2="${W}" y2="74.5" stroke="var(--line)" stroke-width="1"></line>` +
-    gunler.map((x,i) => {
-      const h = Math.max(x.dk ? 4 : 2, Math.round(x.dk/enb*68)), X = i*(bw+bos), Y = 74-h, bu = x.g === bugunIso;
-      return `<rect x="${X}" y="${Y}" width="${bw}" height="${h}" rx="5" fill="${x.dk ? (bu?"var(--acc)":"var(--acc-soft)") : "var(--line)"}"></rect>` +
-        (x.dk ? `<text x="${X+bw/2}" y="${Y-5}" text-anchor="middle" font-size="10" fill="var(--ink-2)">${(x.dk/60).toFixed(1).replace(".",",")}</text>` : "") +
-        `<text x="${X+bw/2}" y="92" text-anchor="middle" font-size="10" fill="${bu?"var(--acc)":"var(--muted)"}">${x.gun}</text>`;
-    }).join("") + `</svg>`;
 }
 
 const DERS_SINIF = {};
@@ -1107,32 +948,8 @@ function mNotlar(){
     : `<div class="panel empty">Henüz not yok.</div>`;
 }
 
-function mRender(){ mBaslik(); haftaProgram(); mCalisma(); mGorevler(); mNotlar(); }
+function mRender(){ mBaslik(); haftaProgram(); mGorevler(); mNotlar(); }
 
-/* sayac */
-function sayacYaz(){
-  const el = document.getElementById("timer"), b = document.getElementById("sayac-btn");
-  if (!sayac) { el.textContent = "00:00"; el.classList.add("idle"); el.classList.remove("aktif");
-                b.textContent = "Başlat"; b.classList.remove("stop");
-                document.getElementById("sayac-iptal").hidden = true; return; }
-  const s = Math.floor((Date.now() - sayac.bas)/1000);
-  el.innerHTML = `<span class="nabiz"></span><span>${(s >= 3600 ? iki(Math.floor(s/3600))+":" : "") + iki(Math.floor(s/60)%60) + ":" + iki(s%60)}</span>`;
-  el.classList.remove("idle"); el.classList.add("aktif"); b.textContent = "Bitir ve kaydet"; b.classList.add("stop");
-  document.getElementById("sayac-iptal").hidden = false;
-}
-document.getElementById("sayac-btn").addEventListener("click", () => {
-  if (!sayac) { sayac = {bas: Date.now(), ders: document.getElementById("c-ders").value};
-                kaydet("m_sayac", sayac); senkYaz("sayac"); tik = setInterval(sayacYaz, 1000); sayacYaz(); return; }
-  const dk = Math.max(1, Math.round((Date.now() - sayac.bas)/6e4)), ders = sayac.ders;
-  clearInterval(tik); sayac = null; try{ localStorage.removeItem("m_sayac"); }catch{} senkYaz("sayac"); sayacYaz();
-  calismaEkle(ders, dk);
-});
-document.getElementById("sayac-iptal").addEventListener("click", () => {
-  clearInterval(tik); sayac = null; try{ localStorage.removeItem("m_sayac"); }catch{} senkYaz("sayac"); sayacYaz();
-});
-function calismaEkle(ders, dk){
-  calisma.push({id: yeniKimlik(), g: simdi(), tarih: bugunIso, ders, dk, saat: new Date().toTimeString().slice(0,5)}); kaydet("m_calisma", calisma); senkYaz("calisma"); mCalisma();
-}
 /* --- derse uzun basma / sag tik menusu --- */
 function dersAdiDegistir(eski){
   const yeniAd = (prompt("Dersin yeni adı:", eski) || "").trim();
@@ -1142,7 +959,7 @@ function dersAdiDegistir(eski){
   gorevler = gorevler.map(g => g.ders === eski ? {...g, ders: yeniAd, g: simdi()} : g);
   kaydet("m_calisma", calisma); kaydet("m_gorevler", gorevler);
   senkYaz("calisma"); senkYaz("gorevler");
-  dersKaydet(); mCalisma(); mGorevler();
+  dersKaydet(); mGorevler();
 }
 function dersSil(kod){
   const kayit = calisma.filter(c => c.ders === kod).length;
@@ -1233,7 +1050,7 @@ document.getElementById("ders-editor").addEventListener("change", e => {
     calisma = calisma.map(c => c.ders === eski ? {...c, ders: yeniAd, g: simdi()} : c);       // gecmis kayitlar da yeni adi alsin
     gorevler = gorevler.map(g => g.ders === eski ? {...g, ders: yeniAd, g: simdi()} : g);
     kaydet("m_calisma", calisma); kaydet("m_gorevler", gorevler);
-    senkYaz("calisma"); senkYaz("gorevler"); mCalisma(); mGorevler();
+    senkYaz("calisma"); senkYaz("gorevler"); mGorevler();
   } else {
     const sat = e.target.closest(".dsat");
     if (!sat) return;
@@ -1250,39 +1067,8 @@ function yeniDersSor(secim){
     secim.value = ad.trim();
   } else secim.selectedIndex = 0;
 }
-document.getElementById("c-ders").addEventListener("change", e => { if (e.target.value === "__yeni") yeniDersSor(e.target); });
 document.getElementById("g-ders").addEventListener("change", e => { if (e.target.value === "__yeni") yeniDersSor(e.target); });
 
-document.getElementById("c-ders-rozet").addEventListener("click", e => {
-  const b = e.target.closest("button[data-sec]");
-  if (!b) return;
-  const c = document.getElementById("c-ders");
-  if (b.dataset.sec === "__yeni") { const ad = (prompt("Yeni dersin adı:") || "").trim();
-    if (ad) { dersEkle(ad); c.value = ad; kaydet("m_son_ders", ad); rozetleriDoldur(); } return; }
-  c.value = b.dataset.sec;
-  kaydet("m_son_ders", c.value);
-  rozetleriDoldur();
-});
-
-document.getElementById("c-dk").addEventListener("click", e => {
-  const b = e.target.closest("button[data-dk]");
-  if (b) calismaEkle(document.getElementById("c-ders").value, +b.dataset.dk);
-});
-document.getElementById("c-kayitlar").addEventListener("click", e => {
-  const b = e.target.closest("[data-csil]");
-  if (!b) return;
-  const k = b.dataset.csil;
-  calisma = calisma.map((c,i) => (k.startsWith("ix") ? i === +k.slice(2) : c.id === k)
-    ? {...c, s: 1, g: simdi()} : c);                   // silme isareti (diger cihazda da silinsin)
-  kaydet("m_calisma", calisma); senkYaz("calisma"); mCalisma();
-});
-
-document.getElementById("goal").addEventListener("click", e => {
-  const b = e.target.closest("button[data-hedef]");
-  if (!b) return;
-  hedefDk = Math.min(3000, Math.max(60, hedefDk + (+b.dataset.hedef)));
-  kaydet("m_hedef", hedefDk); senkYaz("ayarlar"); mCalisma();
-});
 document.getElementById("gorev-form").addEventListener("submit", e => {
   e.preventDefault();
   const baslik = document.getElementById("g-baslik").value.trim();
@@ -1872,9 +1658,6 @@ gorevler = kimlikle(gorevler); calisma = kimlikle(calisma);
 notlar = kimlikle(notlar); islemler = kimlikle(islemler);
 seceneklerDoldur();
 sekme(yukle("aktif_sekme", "merkez"));
-sayac = yukle("m_sayac", null);
-if (sayac) { document.getElementById("c-ders").value = sayac.ders || ""; rozetleriDoldur(); tik = setInterval(sayacYaz, 1000); }
-sayacYaz();
 mRender();
 aRender();
 cinsUyarla();
