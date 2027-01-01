@@ -3,7 +3,7 @@
  "satis": 6079.08,
  "ons": 3575.71,
  "kur": 51.7915,
- "zaman": "2027-01-01T09:21:59+03:00",
+ "zaman": "2027-01-01T18:10:56+03:00",
  "kaynak": "IAR Platform · ALTIN KG/TRY",
  "ref_ons": 3577.63,
  "sarrafiye": {
@@ -27,7 +27,7 @@
    "satis": 41386.61,
    "kod": "YENİ ATA"
   },
-  "zaman": "2027-01-01T09:21:59+03:00",
+  "zaman": "2027-01-01T18:10:56+03:00",
   "kaynak": "IAR Platform · Ziynet"
  }
 }
